@@ -418,10 +418,11 @@ function createServer(options = {}) {
 }
 
 if (require.main === module) {
-  const server = createServer();
-  server.listen(PORT, '127.0.0.1', () => {
-    console.log(`Language Translation Tool listening at http://127.0.0.1:${PORT}`);
-  });
+const PORT = process.env.PORT || 10000;
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Language Translation Tool listening on port ${PORT}`);
+});
 }
 
 module.exports = {

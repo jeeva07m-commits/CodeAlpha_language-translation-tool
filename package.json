@@ -1,0 +1,13 @@
+{
+  "name": "language-translation-tool",
+  "version": "1.0.0",
+  "description": "Language Translation Tool with Google Translate & Microsoft Translator API support, copy to clipboard, and text-to-speech.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

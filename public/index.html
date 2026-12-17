@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaBridge — Language Translation Tool</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8l6 6" />
+            <path d="M4 14l6-6 2-3" />
+            <path d="M2 5h12" />
+            <path d="M7 2h1" />
+            <path d="M22 22l-5-10-5 10" />
+            <path d="M14 18h6" />
+          </svg>
+        </div>
+        <div>
+          <h1>LinguaBridge</h1>
+          <p class="subtitle">Real-time multi-language translation with speech &amp; clipboard tools</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="toggle-chip" title="Automatically translate shortly after typing">
+          <input type="checkbox" id="autoTranslateToggle" checked />
+          <span>Auto-translate</span>
+        </label>
+        <button type="button" id="settingsToggleBtn" class="btn-secondary" aria-expanded="false" aria-controls="providerPanel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span id="activeProviderLabel">Google Translate</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="providerPanel" class="provider-panel" hidden>
+      <div class="provider-grid">
+        <div class="field">
+          <label for="providerSelect">Translation API Provider</label>
+          <select id="providerSelect">
+            <option value="google-free">Google Translate (Standard — No Key Required)</option>
+            <option value="google-cloud">Google Cloud Translation API v2 (API Key)</option>
+            <option value="microsoft">Microsoft Translator API v3 (Azure Key)</option>
+          </select>
+        </div>
+
+        <div id="apiKeyField" class="field" hidden>
+          <label for="apiKeyInput">API Key <span class="hint">(or set server env var)</span></label>
+          <input type="password" id="apiKeyInput" placeholder="Enter API key for this session" autocomplete="off" />
+        </div>
+
+        <div id="regionField" class="field" hidden>
+          <label for="regionInput">Azure Region</label>
+          <input type="text" id="regionInput" placeholder="e.g. eastus or global" autocomplete="off" />
+        </div>
+      </div>
+      <p class="provider-note" id="providerNote">
+        Uses Google Translate's public endpoint with automatic MyMemory fallback so translations work immediately without setup.
+      </p>
+    </section>
+
+    <main class="translator-card">
+      <div class="language-bar">
+        <div class="lang-select-wrap">
+          <label for="sourceLang" class="sr-only">Source language</label>
+          <select id="sourceLang" class="lang-select"></select>
+        </div>
+
+        <button type="button" id="swapBtn" class="swap-btn" title="Swap source and target languages" aria-label="Swap source and target languages">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 3l4 4-4 4" />
+            <path d="M20 7H4" />
+            <path d="M8 21l-4-4 4-4" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+
+        <div class="lang-select-wrap">
+          <label for="targetLang" class="sr-only">Target language</label>
+          <select id="targetLang" class="lang-select"></select>
+        </div>
+      </div>
+
+      <div class="panes">
+        <section class="pane source-pane" aria-label="Source text">
+          <div class="pane-header">
+            <span class="pane-label">Source Text</span>
+            <div class="pane-tools">
+              <button type="button" id="speakSourceBtn" class="icon-btn" title="Listen to source text" aria-label="Listen to source text" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>Listen</span>
+              </button>
+              <button type="button" id="clearBtn" class="icon-btn" title="Clear source text" aria-label="Clear source text" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="sourceText"
+            class="source-textarea"
+            placeholder="Enter text to translate..."
+            maxlength="5000"
+            spellcheck="true"
+          ></textarea>
+
+          <div class="pane-footer">
+            <div class="sample-pills" aria-label="Sample phrases">
+              <button type="button" class="sample-pill" data-text="Hello! How are you doing today?">Greeting</button>
+              <button type="button" class="sample-pill" data-text="Could you please help me find the nearest train station?">Travel</button>
+              <button type="button" class="sample-pill" data-text="Thank you for your time and thoughtful collaboration.">Business</button>
+            </div>
+            <span id="charCount" class="char-count">0 / 5000</span>
+          </div>
+        </section>
+
+        <section class="pane target-pane" aria-label="Translated text">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-label">Translation</span>
+              <span id="detectedBadge" class="detected-badge" hidden></span>
+            </div>
+            <div class="pane-tools">
+              <button type="button" id="speakTargetBtn" class="icon-btn" title="Listen to translation" aria-label="Listen to translation" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span id="speakTargetLabel">Listen</span>
+              </button>
+              <button type="button" id="copyBtn" class="icon-btn" title="Copy translated text" aria-label="Copy translated text" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copyBtnLabel">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="translatedOutput" class="translated-output is-placeholder" aria-live="polite">Translation will appear here...</div>
+
+          <div class="pane-footer">
+            <span id="statusIndicator" class="status-indicator">Ready</span>
+            <span id="providerUsed" class="provider-used"></span>
+          </div>
+        </section>
+      </div>
+
+      <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+      <div class="action-bar">
+        <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate immediately</span>
+        <button type="button" id="translateBtn" class="btn-primary">
+          <span class="btn-spinner" id="btnSpinner" hidden aria-hidden="true"></span>
+          <span id="translateBtnText">Translate</span>
+        </button>
+      </div>
+    </main>
+
+    <section class="history-card" aria-label="Recent translations">
+      <div class="history-header">
+        <h2>Recent Translations</h2>
+        <button type="button" id="clearHistoryBtn" class="btn-link" hidden>Clear history</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="history-empty">Your recent translations will appear here.</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
